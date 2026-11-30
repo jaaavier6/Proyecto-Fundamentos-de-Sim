@@ -1,0 +1,877 @@
+# base.yaml — Parámetros de la configuración base 
+
+# ===== 1. SIMULACIÓN =====
+simulation:
+  seed: 160501
+  replications: 100
+
+# ===== 2. HORARIOS =====
+schedule:
+  opening_clock: 07:00
+  last_admission_minute: 840.0
+  closing_minute: 900.0
+  ordinary_hours: 15.0
+  arrival_horizon_minute: 840.0
+
+# ===== 3. DISTRIBUCIÓN FÍSICA (GRILLA) =====
+layout:
+  rows: 7
+  columns: 7
+  cell_size_m: 2.5
+  distance_weights:
+    manhattan: 0.7
+    euclidean: 0.3
+  locations:
+    entrance: 1
+    passage: 6
+    reception: 7
+    workout_start: 13
+    trainer_base: 25
+    towel_station: 44
+    water_station: 48
+
+# ===== 4. AFORO =====
+capacity:
+  people: 30
+
+# ===== 5. PERSONAL =====
+staff:
+  receptionists:
+    count: 2
+    base_cell: 7
+    speed:
+      dist: triangular
+      low: 55.0
+      mode: 70.0
+      high: 85.0
+    ordinary_cost_per_hour: 4500.0
+    overtime_cost_per_hour: 6750.0
+  trainers:
+    count: 2
+    base_cell: 25
+    speed:
+      dist: triangular
+      low: 65.0
+      mode: 85.0
+      high: 105.0
+    ordinary_cost_per_hour: 8000.0
+    overtime_cost_per_hour: 12000.0
+  technicians:
+    count: 1
+    base_cell: 7
+    speed:
+      dist: triangular
+      low: 45.0
+      mode: 60.0
+      high: 75.0
+    ordinary_cost_per_hour: 10000.0
+    overtime_cost_per_hour: 15000.0
+
+# ===== 6. PERFILES DE USUARIO =====
+profiles:
+  # ----- standard -----
+  standard:
+    max_stay: 72.0
+    wait_tolerance: 8.0
+    cardio_probability: 0.4
+    bottle_liters: 1.25
+    walking_speed:
+      dist: triangular
+      low: 55.0
+      mode: 70.0
+      high: 85.0
+    registration_time:
+      dist: mixture
+      weights:
+      - 0.85
+      - 0.15
+      components:
+      - dist: gamma
+        shape: 10.0
+        scale: 0.16
+      - dist: lognormal
+        mean_log: 1.05
+        sigma: 0.22
+    cardio_time:
+      dist: capped
+      cap: 28.0
+      base:
+        dist: gamma
+        shape: 9.0
+        scale: 2.0
+    dissatisfaction_weights:
+      routine: 0.45
+      wait: 0.35
+      cardio: 0.1
+      supplies: 0.1
+    rejection_cost: 3000.0
+    dissatisfaction_cost: 2500.0
+  # ----- express -----
+  express:
+    max_stay: 50.0
+    wait_tolerance: 5.0
+    cardio_probability: 0.15
+    bottle_liters: 1.0
+    walking_speed:
+      dist: triangular
+      low: 70.0
+      mode: 85.0
+      high: 100.0
+    registration_time:
+      dist: capped
+      cap: 2.2
+      base:
+        dist: lognormal
+        mean_log: 0.05
+        sigma: 0.28
+    cardio_time:
+      dist: scaled_beta
+      alpha: 3.0
+      beta: 3.0
+      low: 6.0
+      high: 12.0
+    dissatisfaction_weights:
+      routine: 0.3
+      wait: 0.55
+      cardio: 0.05
+      supplies: 0.1
+    rejection_cost: 2000.0
+    dissatisfaction_cost: 1500.0
+  # ----- flexible -----
+  flexible:
+    max_stay: 52.0
+    wait_tolerance: 7.0
+    cardio_probability: 0.35
+    bottle_liters: 1.25
+    walking_speed:
+      dist: triangular
+      low: 55.0
+      mode: 70.0
+      high: 85.0
+    registration_time:
+      dist: mixture
+      weights:
+      - 0.85
+      - 0.15
+      components:
+      - dist: gamma
+        shape: 10.0
+        scale: 0.16
+      - dist: lognormal
+        mean_log: 1.05
+        sigma: 0.22
+    cardio_time:
+      dist: mixture
+      weights:
+      - 0.75
+      - 0.25
+      components:
+      - dist: gamma
+        shape: 12.0
+        scale: 1.2
+      - dist: lognormal
+        mean_log: 3.0
+        sigma: 0.18
+    dissatisfaction_weights:
+      routine: 0.35
+      wait: 0.4
+      cardio: 0.1
+      supplies: 0.15
+    rejection_cost: 3000.0
+    dissatisfaction_cost: 2500.0
+  # ----- intense -----
+  intense:
+    max_stay: 70.0
+    wait_tolerance: null
+    cardio_probability: 0.28
+    bottle_liters: 1.5
+    walking_speed:
+      dist: triangular
+      low: 48.0
+      mode: 62.0
+      high: 76.0
+    registration_time:
+      dist: mixture
+      weights:
+      - 0.75
+      - 0.25
+      components:
+      - dist: gamma
+        shape: 9.0
+        scale: 0.25
+      - dist: lognormal
+        mean_log: 1.25
+        sigma: 0.2
+    cardio_time:
+      dist: mixture
+      weights:
+      - 0.7
+      - 0.3
+      components:
+      - dist: gamma
+        shape: 10.0
+        scale: 2.3
+      - dist: lognormal
+        mean_log: 3.55
+        sigma: 0.2
+    dissatisfaction_weights:
+      routine: 0.6
+      wait: 0.2
+      cardio: 0.05
+      supplies: 0.15
+    rejection_cost: 5000.0
+    dissatisfaction_cost: 4000.0
+
+# ===== 7. LLEGADAS =====
+arrival_rates_per_hour:
+  intervals:
+  - start: 0.0
+    end: 180.0
+    standard: 5.8
+    express: 2.5
+    flexible: 5.8
+    intense: 5.0
+  - start: 180.0
+    end: 360.0
+    standard: 7.48
+    express: 3.31
+    flexible: 7.48
+    intense: 6.62
+  - start: 360.0
+    end: 540.0
+    standard: 6.61
+    express: 3.31
+    flexible: 6.61
+    intense: 6.62
+  - start: 540.0
+    end: 720.0
+    standard: 9.98
+    express: 4.99
+    flexible: 9.98
+    intense: 9.98
+  - start: 720.0
+    end: 840.0
+    standard: 11.6
+    express: 5.8
+    flexible: 11.6
+    intense: 11.6
+
+# ===== 8. RUTINAS =====
+routines:
+  probabilities:
+    standard:
+      push: 0.2
+      pull: 0.2
+      legs: 0.2
+      upper: 0.25
+      full_body: 0.15
+    express:
+      push: 0.2
+      pull: 0.2
+      legs: 0.2
+      upper: 0.25
+      full_body: 0.15
+    flexible:
+      push: 0.15
+      pull: 0.15
+      legs: 0.15
+      upper: 0.3
+      full_body: 0.25
+    intense:
+      push: 0.25
+      pull: 0.25
+      legs: 0.25
+      upper: 0.15
+      full_body: 0.1
+  cable_probability:
+    standard:
+      push: 0.18
+      pull: 0.22
+      legs: 0.12
+      upper: 0.2
+      full_body: 0.15
+    express:
+      push: 0.18
+      pull: 0.22
+      legs: 0.12
+      upper: 0.2
+      full_body: 0.15
+    flexible:
+      push: 0.4
+      pull: 0.44
+      legs: 0.28
+      upper: 0.38
+      full_body: 0.32
+    intense:
+      push: 0.4
+      pull: 0.44
+      legs: 0.28
+      upper: 0.38
+      full_body: 0.32
+# Composición de rutinas mixtas. 
+# Full body
+routine_composition:
+  upper:
+    push_main:
+      chest_press: 0.65
+      shoulder_press: 0.35
+    pull_main:
+      lat_pulldown: 0.55
+      seated_row: 0.45
+  full_body:
+    legs:
+      leg_press: 0.7
+      leg_extension: 0.2
+      leg_curl: 0.1
+    push:
+      chest_press: 0.6
+      shoulder_press: 0.3
+      chest_fly: 0.1
+    pull:
+      lat_pulldown: 0.5
+      seated_row: 0.4
+      biceps_curl: 0.1
+    complement_category:
+      legs: 0.4
+      push: 0.3
+      pull: 0.3
+
+# ===== 9. MÁQUINAS =====
+machines:
+  treadmill:
+    label: Trotadora
+    category: cardio
+    cells:
+    - 14
+    - 21
+    - 28
+    - 35
+    use_cost_per_minute: 18.0
+    repair_cost: 35000.0
+    downtime_cost_per_minute: 120.0
+    repair_time:
+      dist: capped
+      cap: 50.0
+      base:
+        dist: gamma
+        shape: 7.0
+        scale: 5.0
+  chest_press:
+    label: Press de pecho
+    category: push
+    cells:
+    - 42
+    - 47
+    use_cost_per_minute: 4.0
+    repair_cost: 10000.0
+    downtime_cost_per_minute: 45.0
+    repair_time:
+      dist: mixture
+      weights:
+      - 0.75
+      - 0.25
+      components:
+      - dist: gamma
+        shape: 12.0
+        scale: 1.35
+      - dist: lognormal
+        mean_log: 3.55
+        sigma: 0.18
+  shoulder_press:
+    label: Press de hombros
+    category: push
+    cells:
+    - 49
+    - 45
+    use_cost_per_minute: 4.0
+    repair_cost: 10000.0
+    downtime_cost_per_minute: 45.0
+    repair_time:
+      dist: mixture
+      weights:
+      - 0.75
+      - 0.25
+      components:
+      - dist: gamma
+        shape: 12.0
+        scale: 1.35
+      - dist: lognormal
+        mean_log: 3.55
+        sigma: 0.18
+  chest_fly:
+    label: Aperturas de pecho
+    category: push
+    cells:
+    - 46
+    use_cost_per_minute: 3.0
+    repair_cost: 8000.0
+    downtime_cost_per_minute: 35.0
+    repair_time:
+      dist: mixture
+      weights:
+      - 0.75
+      - 0.25
+      components:
+      - dist: gamma
+        shape: 12.0
+        scale: 1.35
+      - dist: lognormal
+        mean_log: 3.55
+        sigma: 0.18
+  lat_pulldown:
+    label: Jalon al pecho
+    category: pull
+    cells:
+    - 36
+    - 22
+    use_cost_per_minute: 5.0
+    repair_cost: 12000.0
+    downtime_cost_per_minute: 55.0
+    repair_time:
+      dist: capped
+      cap: 48.0
+      base:
+        dist: loglogistic
+        shape: 4.2
+        scale: 20.5
+  seated_row:
+    label: Remo sentado
+    category: pull
+    cells:
+    - 15
+    - 29
+    use_cost_per_minute: 5.0
+    repair_cost: 12000.0
+    downtime_cost_per_minute: 55.0
+    repair_time:
+      dist: capped
+      cap: 48.0
+      base:
+        dist: loglogistic
+        shape: 4.2
+        scale: 20.5
+  biceps_curl:
+    label: Curl de biceps
+    category: pull
+    cells:
+    - 11
+    - 33
+    use_cost_per_minute: 3.0
+    repair_cost: 6000.0
+    downtime_cost_per_minute: 30.0
+    repair_time:
+      dist: capped
+      cap: 48.0
+      base:
+        dist: loglogistic
+        shape: 4.2
+        scale: 20.5
+  leg_press:
+    label: Prensa de piernas
+    category: legs
+    cells:
+    - 26
+    - 32
+    use_cost_per_minute: 6.0
+    repair_cost: 20000.0
+    downtime_cost_per_minute: 80.0
+    repair_time:
+      dist: mixture
+      weights:
+      - 0.65
+      - 0.35
+      components:
+      - dist: gamma
+        shape: 12.0
+        scale: 2.1
+      - dist: lognormal
+        mean_log: 3.7
+        sigma: 0.16
+  leg_curl:
+    label: Curl femoral
+    category: legs
+    cells:
+    - 31
+    - 24
+    use_cost_per_minute: 4.0
+    repair_cost: 10000.0
+    downtime_cost_per_minute: 45.0
+    repair_time:
+      dist: mixture
+      weights:
+      - 0.65
+      - 0.35
+      components:
+      - dist: gamma
+        shape: 12.0
+        scale: 2.1
+      - dist: lognormal
+        mean_log: 3.7
+        sigma: 0.16
+  leg_extension:
+    label: Extension de piernas
+    category: legs
+    cells:
+    - 12
+    - 10
+    use_cost_per_minute: 4.0
+    repair_cost: 10000.0
+    downtime_cost_per_minute: 45.0
+    repair_time:
+      dist: mixture
+      weights:
+      - 0.65
+      - 0.35
+      components:
+      - dist: gamma
+        shape: 12.0
+        scale: 2.1
+      - dist: lognormal
+        mean_log: 3.7
+        sigma: 0.16
+  cable:
+    label: Polea multifuncional
+    category: multifunction
+    cells:
+    - 8
+    - 43
+    use_cost_per_minute: 6.0
+    repair_cost: 18000.0
+    downtime_cost_per_minute: 75.0
+    repair_time:
+      dist: capped
+      cap: 55.0
+      base:
+        dist: mixture
+        weights:
+        - 0.7
+        - 0.3
+        components:
+        - dist: weibull
+          shape: 4.0
+          scale: 21.0
+        - dist: lognormal
+          mean_log: 3.55
+          sigma: 0.2
+
+# ===== 10. EJERCICIOS DE FUERZA =====
+strength_times:
+  standard:
+    default:
+      dist: gamma
+      shape: 16.0
+      scale: 0.5
+    chest_fly:
+      dist: gamma
+      shape: 16.0
+      scale: 0.375
+    biceps_curl:
+      dist: gamma
+      shape: 16.0
+      scale: 0.375
+    leg_press:
+      dist: gamma
+      shape: 16.0
+      scale: 0.625
+    leg_curl:
+      dist: gamma
+      shape: 16.0
+      scale: 0.4375
+    leg_extension:
+      dist: gamma
+      shape: 16.0
+      scale: 0.4375
+  express:
+    default:
+      dist: scaled_beta
+      alpha: 3.0
+      beta: 3.0
+      low: 3.0
+      high: 6.0
+    chest_fly:
+      dist: scaled_beta
+      alpha: 3.0
+      beta: 3.0
+      low: 2.5
+      high: 5.0
+    biceps_curl:
+      dist: scaled_beta
+      alpha: 3.0
+      beta: 3.0
+      low: 2.5
+      high: 5.0
+    leg_press:
+      dist: scaled_beta
+      alpha: 3.0
+      beta: 3.0
+      low: 4.0
+      high: 7.0
+    leg_curl:
+      dist: scaled_beta
+      alpha: 3.0
+      beta: 3.0
+      low: 3.0
+      high: 5.5
+    leg_extension:
+      dist: scaled_beta
+      alpha: 3.0
+      beta: 3.0
+      low: 3.0
+      high: 5.5
+  flexible:
+    default:
+      dist: gamma
+      shape: 16.0
+      scale: 0.5
+    chest_fly:
+      dist: gamma
+      shape: 16.0
+      scale: 0.375
+    biceps_curl:
+      dist: gamma
+      shape: 16.0
+      scale: 0.375
+    leg_press:
+      dist: gamma
+      shape: 16.0
+      scale: 0.625
+    leg_curl:
+      dist: gamma
+      shape: 16.0
+      scale: 0.4375
+    leg_extension:
+      dist: gamma
+      shape: 16.0
+      scale: 0.4375
+  intense:
+    default:
+      dist: gamma
+      shape: 16.0
+      scale: 0.725
+    chest_fly:
+      dist: gamma
+      shape: 16.0
+      scale: 0.54375
+    biceps_curl:
+      dist: gamma
+      shape: 16.0
+      scale: 0.54375
+    leg_press:
+      dist: gamma
+      shape: 16.0
+      scale: 0.90625
+    leg_curl:
+      dist: gamma
+      shape: 16.0
+      scale: 0.634375
+    leg_extension:
+      dist: gamma
+      shape: 16.0
+      scale: 0.634375
+# Prob. de que un ejercicio requiera entrenador, por perfil y máquina.
+assistance_probability:
+  standard:
+    chest_press: 0.1
+    shoulder_press: 0.12
+    chest_fly: 0.06
+    lat_pulldown: 0.1
+    seated_row: 0.1
+    biceps_curl: 0.05
+    leg_press: 0.14
+    leg_curl: 0.08
+    leg_extension: 0.06
+    cable: 0.15
+  express:
+    chest_press: 0.06
+    shoulder_press: 0.07
+    chest_fly: 0.04
+    lat_pulldown: 0.06
+    seated_row: 0.06
+    biceps_curl: 0.03
+    leg_press: 0.09
+    leg_curl: 0.05
+    leg_extension: 0.04
+    cable: 0.09
+  flexible:
+    chest_press: 0.12
+    shoulder_press: 0.14
+    chest_fly: 0.08
+    lat_pulldown: 0.12
+    seated_row: 0.12
+    biceps_curl: 0.06
+    leg_press: 0.18
+    leg_curl: 0.1
+    leg_extension: 0.08
+    cable: 0.18
+  intense:
+    chest_press: 0.06
+    shoulder_press: 0.08
+    chest_fly: 0.05
+    lat_pulldown: 0.06
+    seated_row: 0.06
+    biceps_curl: 0.03
+    leg_press: 0.09
+    leg_curl: 0.05
+    leg_extension: 0.05
+    cable: 0.1
+
+# ===== 11. FALLAS =====
+failure_probability:
+  standard:
+    treadmill: 0.005
+    cable: 0.006
+    chest_press: 0.004
+    shoulder_press: 0.004
+    chest_fly: 0.004
+    lat_pulldown: 0.004
+    seated_row: 0.004
+    biceps_curl: 0.004
+    leg_press: 0.005
+    leg_curl: 0.005
+    leg_extension: 0.005
+  express:
+    treadmill: 0.005
+    cable: 0.006
+    chest_press: 0.004
+    shoulder_press: 0.004
+    chest_fly: 0.004
+    lat_pulldown: 0.004
+    seated_row: 0.004
+    biceps_curl: 0.004
+    leg_press: 0.005
+    leg_curl: 0.005
+    leg_extension: 0.005
+  flexible:
+    treadmill: 0.005
+    cable: 0.006
+    chest_press: 0.004
+    shoulder_press: 0.004
+    chest_fly: 0.004
+    lat_pulldown: 0.004
+    seated_row: 0.004
+    biceps_curl: 0.004
+    leg_press: 0.005
+    leg_curl: 0.005
+    leg_extension: 0.005
+  intense:
+    treadmill: 0.005
+    cable: 0.006
+    chest_press: 0.004
+    shoulder_press: 0.004
+    chest_fly: 0.004
+    lat_pulldown: 0.004
+    seated_row: 0.004
+    biceps_curl: 0.004
+    leg_press: 0.005
+    leg_curl: 0.005
+    leg_extension: 0.005
+
+# ===== 12. INSUMOS: AGUA Y TOALLAS =====
+supplies:
+  initial_towels_per_user: 2
+  minimum_towels_to_start: 1
+  towels_per_exercise: 1
+  towel_cost: 35.0
+  water_cost_per_liter: 15.0
+  pickup_time: 0.75
+  water:
+    capacity: 20.0
+    initial: 20.0
+    threshold: 5.0
+    check_interval: 35.0
+    refill_time:
+      dist: mixture
+      weights:
+      - 0.75
+      - 0.25
+      components:
+      - dist: gamma
+        shape: 16.0
+        scale: 0.35
+      - dist: lognormal
+        mean_log: 2.45
+        sigma: 0.3
+  towels:
+    capacity: 100
+    initial: 100
+    threshold: 30
+    check_interval: 45.0
+    refill_time:
+      dist: gamma
+      shape: 16.0
+      scale: 0.25
+  water_consumption_liters:
+    standard:
+      push:
+        dist: gamma
+        shape: 9.0
+        scale: 0.03
+      pull:
+        dist: gamma
+        shape: 9.0
+        scale: 0.03
+      legs:
+        dist: gamma
+        shape: 9.0
+        scale: 0.04
+      multifunction:
+        dist: gamma
+        shape: 9.0
+        scale: 0.03
+    express:
+      push:
+        dist: gamma
+        shape: 9.0
+        scale: 0.03
+      pull:
+        dist: gamma
+        shape: 9.0
+        scale: 0.03
+      legs:
+        dist: gamma
+        shape: 9.0
+        scale: 0.04
+      multifunction:
+        dist: gamma
+        shape: 9.0
+        scale: 0.03
+    flexible:
+      push:
+        dist: gamma
+        shape: 9.0
+        scale: 0.03
+      pull:
+        dist: gamma
+        shape: 9.0
+        scale: 0.03
+      legs:
+        dist: gamma
+        shape: 9.0
+        scale: 0.04
+      multifunction:
+        dist: gamma
+        shape: 9.0
+        scale: 0.03
+    intense:
+      push:
+        dist: gamma
+        shape: 9.0
+        scale: 0.045
+      pull:
+        dist: gamma
+        shape: 9.0
+        scale: 0.045
+      legs:
+        dist: gamma
+        shape: 9.0
+        scale: 0.06
+      multifunction:
+        dist: gamma
+        shape: 9.0
+        scale: 0.045
+  max_towels_per_pickup: 2
+
+# ===== 13. PARÁMETRO DE VALIDACIÓN =====
+# Solo lo usa la validación: los tiempos de fuerza de Intense deben ser 1,45 veces los de
+# Standard. Si cambian esos tiempos, mantengan la relación.
+strength_time_intense_scale: 1.45

@@ -1,0 +1,5 @@
+simpy==4.1.1
+numpy>=2.0,<3
+pandas>=2.2,<3
+scipy>=1.13,<2
+PyYAML>=6.0,<7
