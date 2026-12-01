@@ -1685,8 +1685,8 @@ class Gimnasio:
         costo_fallas = 0
         for maquina in self.maquinas:
             parametros = COSTOS_MAQUINAS[maquina.tipo]
-            #uso entre 0y900
-            costo_maquinas += maquina.tiempo_efectivo_jornada * parametros["uso"]
+            #costo total uso maquiinas
+            costo_maquinas += maquina.tiempo_uso * parametros["uso"]
             #tiempo maquina f servicio
             tiempo_falla = maquina.tiempo_falla
             if maquina.inicio_falla is not None:
@@ -2066,25 +2066,3 @@ print("\nSIMULACION FINALIZADA")
 print("Total de replicas:", cant_replicas)
 print("Metricas por replica:", len(columnas) - 1)
 print("Archivo generado: metricas_300_replicas.csv")
-
-gimnasio.iniciar()
-env.run(until=gimnasio.fin_replica)
-
-gimnasio.registrar_cambio_ocupacion()
-
-metricas = gimnasio.indicadores_usuarios()
-metricas_recursos = gimnasio.indicadores_recursos()
-metricas_operacionales = gimnasio.indicadores_operacionales()
-costos = gimnasio.calcular_costos()
-
-metricas_totales = {}
-for nombre, valor in metricas.items():
-    metricas_totales[nombre] = valor
-
-for nombre, valor in metricas_recursos.items():
-    metricas_totales[nombre] = valor
-
-for nombre, valor in metricas_operacionales.items():
-    metricas_totales[nombre] = valor
-
-
