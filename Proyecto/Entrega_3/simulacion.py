@@ -21,6 +21,11 @@ class Gimnasio:
         self.aviso_estado_cierre = self.env.event()
         self.usuarios_dentro = 0
         self.total_llegadas = 0
+        self.llegadas_por_perfil = {"E": 0, "X": 0, "F": 0, "I": 0}
+        self.control_fallas = 0
+        self.control_asistencia = 0
+        self.control_duracion_con_pt = 0
+        self.control_duracion_sin_pt = 0
         self.admitidos = 0
         self.rechazados = 0
         self.area_ocupacion = 0
@@ -289,6 +294,19 @@ class Gimnasio:
         mejor = min(opciones)
         return mejor[5], mejor[6]        
 
+    #para calcular la esperanza teórica de la duracion de ej de fuerza
+    def media_duracion_fuerza(self, perfil, ejercicio):
+        grupo = GRUPO_FUERZA[ejercicio]
+        parametros = PARAMETROS_FUERZA[grupo][perfil]
+
+        if perfil == "X":
+            alpha, beta, minimo, maximo = parametros
+            return minimo + (maximo-minimo) * alpha/(alpha+beta)
+        else:
+            forma, escala = parametros
+            return forma * escala
+
+
     def duracion_fuerza(self, perfil, ejercicio):
         grupo = GRUPO_FUERZA[ejercicio]
         parametros = PARAMETROS_FUERZA[grupo][perfil]
@@ -530,9 +548,12 @@ class Gimnasio:
                     detalles={"machine_type":"treadmill", "duration":round(float(duracion), 4), "failed_after_use":bool(fallo)})
                 return "completado"
         
-    def evaluar_falla(self,maquina,usuario):
+    def evaluar_falla(self,maquina, usuario):
         probabilidad = PROB_FALLA[maquina.tipo]
-        if self.rng.random() >= probabilidad:
+        falla = self.rng.random() < probabilidad
+        costo_reparacion = COSTOS_MAQUINAS[maquina.tipo]["reparacion"]
+        self.control_fallas += costo_reparacion *(int(falla) - probabilidad)
+        if not falla:
             return False
         maquina.operativa = False
         maquina.inicio_falla = self.env.now
@@ -774,6 +795,12 @@ class Gimnasio:
                     return "permanencia máxima"
             #comenzar ejerciico
             duracion = self.duracion_fuerza(usuario.perfil, ejercicio)
+            media_duracion = self.media_duracion_fuerza(usuario.perfil, ejercicio)
+            diferencia = duracion - media_duracion
+            if usuario.asistencia.get(ejercicio, False):
+                self.control_duracion_con_pt += diferencia
+            else:
+                self.control_duracion_sin_pt += diferencia
             inicio_ejercicio = self.env.now
             self.registrar_log(evento="exercise_start", usuario=usuario, recurso=self.identificador_maquina(maquina),detalles={"machine_type": EJERCICIOS_LOG[maquina.tipo],"duration": round(float(duracion), 4),"assistance": bool(usuario.asistencia.get(ejercicio, False))})
             yield self.env.timeout(duracion)
@@ -1317,6 +1344,7 @@ class Gimnasio:
             if self.env.now >= FIN_ADMISION:
                 break
             self.total_llegadas += 1
+            self.llegadas_por_perfil[perfil] += 1
             usuario = Usuario(self.total_llegadas,perfil,self.env.now,self.velocidad_usuario(perfil))
             self.env.process(self.proceso_usuario(usuario))
 
@@ -2008,7 +2036,10 @@ class Gimnasio:
         usuario.asistencia = {}
         for ejercicio in usuario.rutina:
             probabilidad = PROB_ASISTENCIA[ejercicio][usuario.perfil]
-            usuario.asistencia[ejercicio] = self.rng.random() < probabilidad
+            asistencia = self.rng.random() < probabilidad
+            usuario.asistencia[ejercicio] = asistencia
+            media_duracion = self.media_duracion_fuerza(usuario.perfil, ejercicio)
+            self.control_asistencia += media_duracion* (int(asistencia) - probabilidad)
 
     def generar_tipo_rutina(self,perfil):
         return self.elegir_probabilidad(PROB_RUTINA[perfil])
@@ -2020,49 +2051,49 @@ class Gimnasio:
         self.registrar_log(evento="towel_consumption", usuario=usuario,recurso=EJERCICIOS_LOG[ejercicio], detalles={"amount": TOALLAS_POR_EJERCICIO, "towels_remaining": usuario.toallas})
         yield self.env.process(self.consumo_agua(usuario,ejercicio))
 
+if __name__ == "__main__":
+    cant_replicas = 300
+    with open("metricas_300_replicas.csv", "w", newline="", encoding="utf-8-sig") as archivo:
+        escritor = csv.writer(archivo, delimiter=";")
+        columnas = []
+        for numero_replica in range(1, cant_replicas + 1):
+            semilla = numero_replica + 1
+            env = simpy.Environment()
+            gimnasio = Gimnasio(env, seed=semilla)
+            gimnasio.replica_log = numero_replica
+            gimnasio.iniciar()
+            env.run(until=gimnasio.fin_replica)
 
-cant_replicas = 300
-with open("metricas_300_replicas.csv", "w", newline="", encoding="utf-8-sig") as archivo:
-    escritor = csv.writer(archivo, delimiter=";")
-    columnas = []
-    for numero_replica in range(1, cant_replicas + 1):
-        semilla = numero_replica + 1
-        env = simpy.Environment()
-        gimnasio = Gimnasio(env, seed=semilla)
-        gimnasio.replica_log = numero_replica
-        gimnasio.iniciar()
-        env.run(until=gimnasio.fin_replica)
+            gimnasio.registrar_cambio_ocupacion()
 
-        gimnasio.registrar_cambio_ocupacion()
+            indicadores_usuarios = gimnasio.indicadores_usuarios()
+            indicadores_recursos = gimnasio.indicadores_recursos()
+            indicadores_operacionales = gimnasio.indicadores_operacionales()
 
-        indicadores_usuarios = gimnasio.indicadores_usuarios()
-        indicadores_recursos = gimnasio.indicadores_recursos()
-        indicadores_operacionales = gimnasio.indicadores_operacionales()
+            indicadores_totales = {}
+            for nombre, valor in indicadores_usuarios.items():
+                indicadores_totales[nombre] = valor
+            for nombre, valor in indicadores_recursos.items():
+                indicadores_totales[nombre] = valor
+            for nombre, valor in indicadores_operacionales.items():
+                indicadores_totales[nombre] = valor
+            #para encabezados solo en la replica 1
+            if numero_replica == 1:
+                columnas = ["replica"]
+                for nombre in indicadores_totales:
+                    columnas.append(nombre)
+                escritor.writerow(columnas)
+            #fila de resultados
+            fila = [numero_replica]
+            for nombre in columnas[1:]:
+                valor = indicadores_totales[nombre]
+                if valor is None:
+                    fila.append("NA")
+                else:
+                    fila.append(str(valor).replace(".", ","))
+            escritor.writerow(fila)
 
-        indicadores_totales = {}
-        for nombre, valor in indicadores_usuarios.items():
-            indicadores_totales[nombre] = valor
-        for nombre, valor in indicadores_recursos.items():
-            indicadores_totales[nombre] = valor
-        for nombre, valor in indicadores_operacionales.items():
-            indicadores_totales[nombre] = valor
-        #para encabezados solo en la replica 1
-        if numero_replica == 1:
-            columnas = ["replica"]
-            for nombre in indicadores_totales:
-                columnas.append(nombre)
-            escritor.writerow(columnas)
-        #fila de resultados
-        fila = [numero_replica]
-        for nombre in columnas[1:]:
-            valor = indicadores_totales[nombre]
-            if valor is None:
-                fila.append("NA")
-            else:
-                fila.append(str(valor).replace(".", ","))
-        escritor.writerow(fila)
-
-print("\nSIMULACION FINALIZADA")
-print("Total de replicas:", cant_replicas)
-print("Metricas por replica:", len(columnas) - 1)
-print("Archivo generado: metricas_300_replicas.csv")
+    print("\nSIMULACION FINALIZADA")
+    print("Total de replicas:", cant_replicas)
+    print("Metricas por replica:", len(columnas) - 1)
+    print("Archivo generado: metricas_300_replicas.csv")
