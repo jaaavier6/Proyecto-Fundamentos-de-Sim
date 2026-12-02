@@ -83,7 +83,7 @@ for metrica in metricas:
     observaciones_control = aplicar_control_simple(X, Y, esperanza_total, c_optimo)
     resultado = calcular_estadisticos(observaciones_control)
     resultado["metrica"] = metrica
-    resultado["estrategia"] = "Variable de control simple"
+    resultado["estrategia"] = "Variable de control simple: llegadas totales"
     resultado["jornadas_totales"] = n
     resultado["jornadas_piloto"] = nc
     resultado["coeficientes"] = {"Llegadas totales": float(c_optimo)}
@@ -106,7 +106,7 @@ for metrica in metricas:
         coeficientes[perfil] = float(c_optimo)
     resultado = calcular_estadisticos(observaciones_control)
     resultado["metrica"] = metrica
-    resultado["estrategia"] = "Variables de control multiples"
+    resultado["estrategia"] = "Variables de control multiples: llegadas por perfil"
     resultado["jornadas_totales"] = n
     resultado["jornadas_piloto"] = nc
     resultado["coeficientes"] = coeficientes
@@ -126,7 +126,7 @@ for metrica in metricas:
     observaciones_control = aplicar_control_multiple(X, Y, esperanzas, coeficientes)
     resultado = calcular_estadisticos(observaciones_control)
     resultado["metrica"] = metrica
-    resultado["estrategia"] = "Variables de control multiples ampliadas"
+    resultado["estrategia"] = "Variables de control multiples: distintas fuentes de aleatoriedad"
     resultado["jornadas_totales"] = n
     resultado["jornadas_piloto"] = nc
     resultado["coeficientes"] = dict(zip(controles, coeficientes.tolist()))
@@ -137,9 +137,7 @@ print("\n------ RESULTADOS REDUCCION DE VARIANZA ------")
 estrategia_anterior = None
 for resultado in resultados:
     if resultado["estrategia"] != estrategia_anterior:
-        print("\n========================================")
-        print("Estrategia:", resultado["estrategia"])
-        print("========================================")
+        print("\n ----- Estrategia:", resultado["estrategia"], "----- ")
         estrategia_anterior = resultado["estrategia"]
     print("\nMedida de desempeño:", resultado["metrica"])
     print("Jornadas totales:", resultado["jornadas_totales"])
