@@ -212,3 +212,9 @@ COSTOS_MAQUINAS = {
 COSTOS_RECHAZO = {"E": 3000, "X": 2000, "F": 3000, "I": 5000}
 
 COSTOS_INSATISFACCION = {"E": 2500, "X": 1500, "F": 2500, "I": 4000}
+
+UBICACIONES_ADICIONALES = {"aperturas_pecho": [37,38,39,40,41],
+    "remo_sentado": [16,17,18,19,20],
+    "prensa_piernas": [9,23,27,30,34]}
+COSTOS_MAQUINAS_ADICIONALES = {"aperturas_pecho": 12000, "remo_sentado": 7000, "prensa_piernas": 9000}
+CONFIGURACION_BASE = (0,0,0,0,0,0)
