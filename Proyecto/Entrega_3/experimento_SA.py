@@ -3,21 +3,28 @@ import matplotlib.pyplot as plt
 from SA_Modelo import ModeloGimnasio
 from SA_Algoritmo import SimulatedAnneling
 from config import CONFIGURACION_BASE
+from time import perf_counter
 
-modelo = ModeloGimnasio(nc=50)
+inicio = perf_counter()
+modelo = ModeloGimnasio(nc=100)
 dominio = [list(range(2)) for i in range(3)]+[list(range(6)) for i in range(3)]
 
-#estimacion de referencia
+#piloto compartido y estimacion de referencia
+semilla_piloto = 310000
+semilla_base = 310100
+n_base = 100
+modelo.calibrar(seed=semilla_piloto)
+pd.DataFrame(modelo.coeficientes,index=modelo.controles).to_csv("coeficientes_SA.csv",sep=";",decimal=",",index_label="control")
 modelo.set_configuracion(CONFIGURACION_BASE)
-modelo.simular(n=100,seed=1000)
+modelo.simular(n=n_base,seed=semilla_base)
 d_base = modelo.get_d_hat()
 costo_base = modelo.get_f_hat()
 print("Insatisfaccion base:",d_base)
 print("Costo base:",costo_base)
-pd.DataFrame([{"insatisfaccion_base":d_base,"costo_base":costo_base,"jornadas":150,"semilla":1000}]).to_csv("referencia_optimizacion.csv",sep=";",decimal=",",index=False)
+pd.DataFrame([{"insatisfaccion_base":d_base,"costo_base":costo_base,"jornadas":modelo.nc+n_base,"jornadas_piloto":modelo.nc,"jornadas_estimacion":n_base,"semilla_piloto":semilla_piloto,"semilla":semilla_base}]).to_csv("referencia_optimizacion.csv",sep=";",decimal=",",index=False)
 
 #parametros de los experimentos
-experimentos = [(20,10,100000),(15,30,200000)]
+experimentos = [(20,10,410000),(10,20,510000)]
 resultados = []
 mejores = []
 resumen = []
@@ -41,10 +48,10 @@ for i,(iteraciones,L,seed_sim) in enumerate(experimentos):
         mejores.append({"experimento":i+1,"configuracion":x,"costo":sa.A[x]/sa.C[x],"insatisfaccion":sa.D[x]/sa.C[x],"observaciones":sa.C[x]})
 
     #resumen del experimento
-    resumen.append({"experimento":i+1,"temperatura":sa.temp,"iteraciones":iteraciones,"L":L,"evaluaciones":2*iteraciones,"configuraciones_distintas":len(sa.A),"jornadas_piloto":2*iteraciones*modelo.nc,"jornadas_busqueda":sa.jornadas_totales,"jornadas_referencia":150,"jornadas_totales":sa.jornadas_totales+150})
+    resumen.append({"experimento":i+1,"temperatura":sa.temp,"iteraciones":iteraciones,"L":L,"evaluaciones":2*iteraciones,"configuraciones_distintas":len(sa.A),"jornadas_piloto":modelo.nc,"jornadas_busqueda":sa.jornadas_totales,"jornadas_referencia":n_base,"jornadas_totales":sa.jornadas_totales+modelo.nc+n_base})
 
     #evolucion del mejor costo
-    jornadas = [2*(k+1)*(L+modelo.nc) for k in range(iteraciones)]
+    jornadas = [2*(k+1)*L for k in range(iteraciones)]
     for k in range(iteraciones):
         evolucion.append({"experimento":i+1,"iteracion":k+1,"jornadas":jornadas[k],"mejor_configuracion":sa.x_estrella[k],"mejor_costo":sa.f_hat_x_estrella[k]})
 
@@ -62,9 +69,12 @@ plt.title("Evolucion Simulated Annealing")
 plt.legend()
 plt.grid()
 plt.savefig("evolucion_SA.png",dpi=300,bbox_inches="tight")
-plt.show()
+plt.close()
 
 print("\nRESUMEN")
 print(pd.DataFrame(resumen))
 print("\nMEJORES CONFIGURACIONES")
 print(pd.DataFrame(mejores))
+
+print("Jornadas totales reales:",modelo.nc+n_base+sum(r["jornadas_busqueda"] for r in resumen))
+print("Tiempo total (segundos):",round(perf_counter()-inicio,2))

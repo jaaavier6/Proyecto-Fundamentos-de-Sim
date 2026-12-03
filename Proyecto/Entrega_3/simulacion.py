@@ -704,7 +704,7 @@ class Gimnasio:
                     siguiente = info_reasignacion["siguiente_turno"]
                     if (siguiente is not None and not siguiente.triggered):
                         siguiente.succeed()
-
+                    usuario.reasignacion_pendiente = None
                     if tiempo_permanencia <= 0:
                         return "permanencia máxima"
                     if tiempo_cierre <= 0:
@@ -719,6 +719,7 @@ class Gimnasio:
                     siguiente = info_reasignacion["siguiente_turno"]
                     if (siguiente is not None and not siguiente.triggered):
                         siguiente.succeed()
+                    usuario.reasignacion_pendiente = None
                     if (tiempo_permanencia <= tiempo_tolerancia and tiempo_permanencia <= tiempo_cierre):
                         return "permanencia máxima"
                     if tiempo_cierre <= tiempo_tolerancia:

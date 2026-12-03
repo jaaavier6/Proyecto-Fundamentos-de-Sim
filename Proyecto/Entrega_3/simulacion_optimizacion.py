@@ -8,7 +8,7 @@ from layout import tiempo_desplazamiento, distancia, interpolar_posicion
 
 #para manejar qué y cuando ocurre
 class Gimnasio:
-    def __init__(self,env,seed=0,x=CONFIGURACION_BASE):
+    def __init__(self,env,seed=0,x=CONFIGURACION_BASE,generar_log=True):
         self.env = env
         self.rng = np.random.default_rng(seed)
         self.x = x
@@ -16,6 +16,7 @@ class Gimnasio:
         self.n_entrenadores = N_ENTRENADORES + x[1]
         self.n_tecnicos = N_TECNICOS + x[2]
         self.costo_maquinas_adicionales = 0
+        self.generar_log = generar_log
         self.replica_log = 1
         self.secuencia_log = 0
         self.eventos_log = []
@@ -72,6 +73,8 @@ class Gimnasio:
         
     def registrar_log(self, evento, usuario=None, tipo_entidad="user", identificador="", ubicacion=None, recurso="", detalles=None):
         #atualizar numerodel evento
+        if not self.generar_log:
+            return
         self.secuencia_log += 1
         perfil = ""
         if usuario is not None:

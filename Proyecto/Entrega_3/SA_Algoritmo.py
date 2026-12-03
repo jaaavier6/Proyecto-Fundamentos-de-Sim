@@ -73,8 +73,8 @@ class SimulatedAnneling():
         for sol in [x,z]:
             self.modelo.set_configuracion(sol)
             self.modelo.simular(n=self.L,seed=self.seed_sim,debug=False)
-            self.seed_sim += self.L+self.modelo.nc
-            self.jornadas_totales += self.L+self.modelo.nc
+            self.seed_sim += self.L
+            self.jornadas_totales += self.L
             f_hat[sol] = self.modelo.get_f_hat()
             d_hat[sol] = self.modelo.get_d_hat()
             if sol in self.A:

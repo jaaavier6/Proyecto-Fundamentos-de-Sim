@@ -22,9 +22,9 @@ esperanza_total_llegadas = sum(esperanzas_llegadas.values())
 print("Esperanzas por perfil:", esperanzas_llegadas)
 print("Esperanza total:", esperanza_total_llegadas)
 
-def simular_jornada(semilla, x=CONFIGURACION_BASE):
+def simular_jornada(semilla,x=CONFIGURACION_BASE,generar_log=False):
     env = simpy.Environment()
-    gimnasio = Gimnasio(env,seed=semilla,x=x)
+    gimnasio = Gimnasio(env,seed=semilla,x=x,generar_log=generar_log)
     gimnasio.iniciar()
     env.run(until=gimnasio.fin_replica)
     gimnasio.registrar_cambio_ocupacion()
