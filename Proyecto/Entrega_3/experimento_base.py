@@ -54,8 +54,6 @@ def simular_replicas(n, seed):
         semilla = seed + i
         jornada = simular_jornada(semilla)
         resultados.append(jornada)
-        if (i+1) % 50 == 0:
-            print("Réplicas completadas:", i+1, "/", n)
     return pd.DataFrame(resultados)
 
 
